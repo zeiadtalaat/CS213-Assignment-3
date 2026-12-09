@@ -1,0 +1,45 @@
+#pragma once
+
+#include "BoardGame_Framework.h"
+#include <array>
+#include <memory>
+#include <optional>
+#include <string>
+#include <unordered_set>
+#include <vector>
+
+class WordBoard : public bgf::Board<char> {
+private:
+    static constexpr char BLANK = ' ';
+    std::unordered_set<std::string> dictionary;
+    bool last_move_won = false;
+    bool load_dictionary(const std::string& file_name);
+    bool has_valid_word(char symbol) const;
+
+public:
+    explicit WordBoard(const std::string& file_name = "dic.txt");
+
+    bool update_board(const bgf::Move<char>& move) override;
+    bool undo_move(const bgf::Move<char>& move) override;
+    bool is_win(const bgf::Player<char>& player) const override;
+    bool is_draw(const bgf::Player<char>& player) const override;
+
+    bool dictionary_loaded() const;
+    bool is_winning_move(const bgf::Move<char>& move) const;
+    int evaluate_move(const bgf::Move<char>& move) const;
+    std::unique_ptr<bgf::Board<char>> clone() const override;
+    std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+};
+
+class WordConsoleUI : public bgf::ConsoleUI<char> {
+public:
+    WordConsoleUI();
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
+};
+class WordSmartAI : public bgf::Player<char> {
+public:
+    WordSmartAI(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
