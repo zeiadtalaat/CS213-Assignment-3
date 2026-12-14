@@ -3,21 +3,9 @@
 #include <iostream>
 #include <limits>
 
-// ==================== MisereBoard ====================
 
 MisereBoard::MisereBoard()
     : bgf::Board<char>(3, 3, BLANK) {
-}
-
-bool MisereBoard::has_three_in_a_row(char s) const {
-    for (int i = 0; i < 3; ++i) {
-        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
-            (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
-            return true;
-        }
-    }
-    return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
-           (board[0][2] == s && board[1][1] == s && board[2][0] == s);
 }
 
 bool MisereBoard::update_board(const bgf::Move<char>& move) {
@@ -47,16 +35,29 @@ bool MisereBoard::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 
-bool MisereBoard::is_win(const bgf::Player<char>& /*player*/) const {
+bool MisereBoard::is_win(const bgf::Player<char>& player) const {
+    // In Misere Tic-Tac-Toe, you never win by making 3-in-a-row yourself.
+    (void)player;
     return false;
 }
 
 bool MisereBoard::is_lose(const bgf::Player<char>& player) const {
-    return has_three_in_a_row(player.get_symbol());
+    char s = player.get_symbol();
+
+    for (int i = 0; i < 3; ++i) {
+        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
+            (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
+            return true;
+        }
+    }
+
+    return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
+           (board[0][2] == s && board[1][1] == s && board[2][0] == s);
 }
 
 bool MisereBoard::is_draw(const bgf::Player<char>& player) const {
-    return n_moves == 9 && !is_lose(player);
+    bgf::Player<char> opp("Opponent", (player.get_symbol() == 'X') ? 'O' : 'X', bgf::PlayerType::HUMAN);
+    return n_moves == 9 && !is_lose(player) && !is_lose(opp);
 }
 
 std::unique_ptr<bgf::Board<char>> MisereBoard::clone() const {
@@ -77,7 +78,7 @@ std::vector<bgf::Move<char>> MisereBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
-// ==================== MisereMinimaxPlayer ====================
+
 
 MisereMinimaxPlayer::MisereMinimaxPlayer(std::string name, char symbol)
     : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
@@ -90,6 +91,7 @@ char MisereMinimaxPlayer::opponent_symbol() const {
 int MisereMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
     bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
     bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+
 
     if (sim_board.is_lose(self_probe)) return depth - 10;
     if (sim_board.is_lose(opp_probe)) return 10 - depth;
@@ -142,7 +144,7 @@ std::optional<bgf::Move<char>> MisereMinimaxPlayer::choose_move() {
     return best_move;
 }
 
-// ==================== MisereConsoleUI ====================
+
 
 MisereConsoleUI::MisereConsoleUI()
     : bgf::ConsoleUI<char>(3) {
@@ -173,7 +175,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> MisereConsoleUI::setup_players
 std::optional<bgf::Move<char>> MisereConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
-        << "), enter x and y (0 to 2): ";
+              << "), enter x and y (0 to 2) [Avoid 3-in-a-row!]: ";
 
     while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
         std::cin.clear();

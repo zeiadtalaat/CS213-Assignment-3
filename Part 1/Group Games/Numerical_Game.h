@@ -13,8 +13,7 @@ private:
     static constexpr int BLANK = 0;
     std::set<int> used_numbers;
 
-    bool is_valid_number_for_symbol(int num, int player_id) const;
-    bool has_sum_15() const;
+    bool is_valid_number_for_turn(int num) const;
 
 public:
     NumericalBoard();
@@ -24,19 +23,19 @@ public:
     bool is_win(const bgf::Player<int>& player) const override;
     bool is_draw(const bgf::Player<int>& player) const override;
 
-    std::vector<int> get_available_numbers(int player_id) const;
-
     std::unique_ptr<bgf::Board<int>> clone() const override;
     std::vector<bgf::Move<int>> get_valid_moves(int symbol) const override;
 };
 
 class NumericalMinimaxPlayer : public bgf::Player<int> {
 private:
-    int opponent_id() const;
+    int opponent_parity() const;
     int minimax(bgf::Board<int>& sim_board, int depth, int alpha, int beta, bool is_maximizing) const;
 
 public:
-    NumericalMinimaxPlayer(std::string name, int player_id);
+    
+    NumericalMinimaxPlayer(std::string name, int symbol);
+
     std::optional<bgf::Move<int>> choose_move() override;
 };
 

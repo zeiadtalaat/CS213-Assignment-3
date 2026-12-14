@@ -10,7 +10,6 @@
 class MisereBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-    bool has_three_in_a_row(char s) const;
 
 public:
     MisereBoard();
@@ -32,6 +31,7 @@ private:
 
 public:
     MisereMinimaxPlayer(std::string name, char symbol);
+
     std::optional<bgf::Move<char>> choose_move() override;
 };
 
